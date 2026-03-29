@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Warkop Sejahtera</title>
+
+<style>
+body { font-family: Arial; background:#f5f5f5; padding:15px; }
+h2 { text-align:center; }
+
+button {
+    width:100%;
+    padding:15px;
+    margin:5px 0;
+    border:none;
+    border-radius:10px;
+    background:#2c3e50;
+    color:white;
+    font-size:16px;
+}
+
+.card {
+    background:white;
+    padding:10px;
+    margin-top:15px;
+    border-radius:10px;
+}
+
+.total { font-size:18px; text-align:center; margin-top:10px; }
+</style>
+</head>
+
+<body>
+
+<h2>☕ Warkop POS</h2>
+
+<div id="menu"></div>
+
+<div class="card">
+    <h3>🧾 Struk</h3>
+    <div id="struk"></div>
+    <p class="total" id="total">Total: Rp0</p>
+
+    <button onclick="reset()">❌ Reset</button>
+</div>
+
+<script>
+let menu = {
+    "Kopi Susu Osan": 12000,
+    "Kopi Susu Aren": 12000,
+    "Americano": 10000,
+    "Americano Peach": 15000,
+    "Thai Tea": 10000,
+    "Green Tea": 10000,
+    "Choco": 12000,
+    "Taro": 12000,
+    "Vietnam Drip": 12000,
+    "V60": 18000,
+    "Japanish": 18000
+};
+
+// ambil data lama
+let cart = JSON.parse(localStorage.getItem("cart")) || {};
+
+function renderMenu() {
+    let container = document.getElementById("menu");
+    for (let item in menu) {
+        let btn = document.createElement("button");
+        btn.innerHTML = item + " - Rp" + menu[item];
+        btn.onclick = () => tambah(item);
+        container.appendChild(btn);
+    }
+}
+
+function tambah(item) {
+    if (!cart[item]) {
+        cart[item] = { qty: 0, harga: menu[item] };
+    }
+    cart[item].qty++;
+
+    simpan();
+    tampilkanStruk();
+}
+
+function tampilkanStruk() {
+    let struk = document.getElementById("struk");
+    let total = 0;
+    struk.innerHTML = "";
+
+    for (let item in cart) {
+        let qty = cart[item].qty;
+        let harga = cart[item].harga;
+        let subtotal = qty * harga;
+        total += subtotal;
+
+        struk.innerHTML += `
+            <p>${item} x${qty} = Rp${subtotal}</p>
+        `;
+    }
+
+    document.getElementById("total").innerText = "Total: Rp" + total;
+}
+
+function reset() {
+    cart = {};
+    simpan();
+    tampilkanStruk();
+}
+
+function simpan() {
+    localStorage.setItem("cart", JSON.stringify(cart));
+}
+
+renderMenu();
+tampilkanStruk();
+</script>
+
+</body>
+</html>
+{
+  "name": "Warkop Sejahtera",
+  "short_name": "Warkop",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#2c3e50",
+  "icons": [
+    {
+      "src": "icon.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    }
+  ]
+}
+self.addEventListener("install", e => {
+    self.skipWaiting();
+});
+
+self.addEventListener("fetch", event => {});
